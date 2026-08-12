@@ -24,4 +24,10 @@ jobs:
           python -m playwright install --with-deps
       - name: Run tests
         run: |
-          pytest -q --maxfail=1
+          pytest -q --maxfail=1 --junitxml=report.xml
+      - name: Upload junit report
+        if: always()
+        uses: actions/upload-artifact@v3
+        with:
+          name: junit-report
+          path: report.xml
