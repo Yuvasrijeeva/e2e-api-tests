@@ -1,5 +1,10 @@
 name: CI
 
+# Grant Pages write permission so deploy job can publish
+permissions:
+  contents: read
+  pages: write
+
 on:
   push:
     branches: [ main, master ]
@@ -31,3 +36,38 @@ jobs:
         with:
           name: junit-report
           path: report.xml
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    # Only run on the main branch pushes
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install junit2html
+        run: |
+          python -m pip install --upgrade pip
+          pip install junit2html
+
+      - name: Convert junit XML to HTML
+        run: |
+          mkdir -p site
+          python -m junit2html report.xml site/report.html
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v3
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v1
+        with:
+          path: ./site
+
+      - name: Deploy to GitHub Pages
+        uses: actions/deploy-pages@v1
