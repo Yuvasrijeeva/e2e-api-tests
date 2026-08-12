@@ -27,7 +27,7 @@ jobs:
           pytest -q --maxfail=1 --junitxml=report.xml
       - name: Upload junit report
         if: always()
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: junit-report
           path: report.xml
